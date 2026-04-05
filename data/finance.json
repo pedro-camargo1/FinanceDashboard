@@ -1,0 +1,77 @@
+{
+  "transactions": [
+    {
+      "type": "income",
+      "amount": 900,
+      "description": "salario lenadro",
+      "date": "2026-04-05",
+      "category": "Salário",
+      "note": "leandro",
+      "recurrent": false,
+      "installment": false,
+      "installmentCurrent": null,
+      "installmentTotal": null,
+      "id": "t1775398635542"
+    }
+  ],
+  "goals": [
+    {
+      "name": "Caução",
+      "target": 3000,
+      "current": 0,
+      "deadline": "2026-12-31",
+      "color": "#1100ff",
+      "id": "g1775398587039"
+    }
+  ],
+  "fixedBills": [
+    {
+      "id": "f1",
+      "name": "Aluguel",
+      "amount": 1800,
+      "dueDay": 1,
+      "category": "Moradia",
+      "active": true
+    },
+    {
+      "id": "f2",
+      "name": "Internet Vivo",
+      "amount": 89.9,
+      "dueDay": 3,
+      "category": "Utilidades",
+      "active": true
+    },
+    {
+      "id": "f3",
+      "name": "Plano de Saúde",
+      "amount": 189,
+      "dueDay": 5,
+      "category": "Saúde",
+      "active": true
+    },
+    {
+      "id": "f4",
+      "name": "Academia",
+      "amount": 200,
+      "dueDay": 4,
+      "category": "Saúde",
+      "active": true
+    },
+    {
+      "id": "f5",
+      "name": "Netflix+Spotify",
+      "amount": 59.9,
+      "dueDay": 2,
+      "category": "Lazer",
+      "active": true
+    },
+    {
+      "id": "f6",
+      "name": "Energia Elétrica",
+      "amount": 145,
+      "dueDay": 15,
+      "category": "Utilidades",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💰</div>
+      <div class="logo-text">Finance<span>OS</span></div>
+    </div>
+
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="transactions">
+      <span class="nav-icon">💳</span><span>Lançamentos</span>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:16px">Planejamento</div>
+    <div class="nav-item" data-page="planning">
+      <span class="nav-icon">🎯</span><span>Metas & Fixas</span>
+    </div>
+    <div class="nav-item" data-page="analytics">
+      <span class="nav-icon">📈</span><span>Análise</span>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="month-badge">
+        <strong id="sidebarMonth">—</strong>
+        Mês ativo
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbarDate">—</span>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <span>＋</span> Novo Lançamento
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── DASHBOARD PAGE ─────────────────────────────── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Visão Geral</div>
+          <div class="page-subtitle" id="dashPeriodLabel">Carregando...</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select id="dashMonthFilter" class="btn btn-ghost" style="padding:7px 12px" onchange="renderDashboard()">
+          </select>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card yellow">
+          <div class="kpi-label">💰 Saldo Atual</div>
+          <div class="kpi-value yellow" id="kpiBalance">—</div>
+          <div class="kpi-change" id="kpiBalanceNote">Acumulado total</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">📥 Receitas do Mês</div>
+          <div class="kpi-value green" id="kpiIncome">—</div>
+          <div class="kpi-change" id="kpiIncomeChange">—</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">📤 Despesas do Mês</div>
+          <div class="kpi-value red" id="kpiExpense">—</div>
+          <div class="kpi-change" id="kpiExpenseChange">—</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">💵 Resultado do Mês</div>
+          <div class="kpi-value" id="kpiResult">—</div>
+          <div class="kpi-change" id="kpiResultNote">Receitas – Despesas</div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">Entradas vs Saídas — últimos 4 meses</div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="chartMonthly"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Gastos por Categoria</div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="chartCategory"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent + Category breakdown -->
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Últimos Lançamentos</span>
+            <button class="btn btn-ghost btn-sm" onclick="navigateTo('transactions')">Ver todos →</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Data</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody id="recentTable">
+                <tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Maiores Gastos do Mês</div>
+          <div id="topSpendingBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── TRANSACTIONS PAGE ───────────────────────────── -->
+    <div id="page-transactions" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Lançamentos</div>
+          <div class="page-subtitle" id="txCount">0 registros</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <span>＋</span> Novo Lançamento
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Mês</label>
+          <select id="filterMonth" onchange="renderTransactions()"></select>
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="filterType" onchange="renderTransactions()">
+            <option value="">Todos</option>
+            <option value="income">Receitas</option>
+            <option value="expense">Despesas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="filterCategory" onchange="renderTransactions()">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Buscar</label>
+          <input type="text" id="filterSearch" placeholder="Descrição..." oninput="renderTransactions()">
+        </div>
+        <div class="form-group" style="justify-content:flex-end">
+          <label>&nbsp;</label>
+          <button class="btn btn-ghost" onclick="clearFilters()">Limpar</button>
+        </div>
+      </div>
+
+      <!-- Summary row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+        <div class="card" style="padding:14px">
+          <div class="kpi-label">Receitas filtradas</div>
+          <div class="kpi-value green" id="filterIncome" style="font-size:20px">—</div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div class="kpi-label">Despesas filtradas</div>
+          <div class="kpi-value red" id="filterExpense" style="font-size:20px">—</div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div class="kpi-label">Saldo filtrado</div>
+          <div class="kpi-value" id="filterBalance" style="font-size:20px">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Data</th>
+                <th>Observação</th>
+                <th>Flags</th>
+                <th>Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="txTable">
+              <tr><td colspan="8" class="text-muted" style="text-align:center;padding:30px">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PLANNING PAGE ───────────────────────────────── -->
+    <div id="page-planning" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Metas & Contas Fixas</div>
+          <div class="page-subtitle">Planejamento financeiro mensal</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Goals -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div style="font-family:var(--font-display);font-size:15px;font-weight:700">🎯 Metas Financeiras</div>
+            <button class="btn btn-primary btn-sm" onclick="openGoalModal()">＋ Nova Meta</button>
+          </div>
+          <div id="goalsList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <!-- Fixed bills + forecast -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div style="font-family:var(--font-display);font-size:15px;font-weight:700">🔁 Contas Fixas</div>
+            <button class="btn btn-primary btn-sm" onclick="openBillModal()">＋ Nova Conta</button>
+          </div>
+          <div class="card">
+            <div id="fixedBillsList"></div>
+            <div class="divider"></div>
+            <div style="display:flex;justify-content:space-between;padding-top:4px">
+              <span style="font-size:13px;color:var(--text-secondary)">Total fixo mensal</span>
+              <span id="fixedTotal" style="font-family:var(--font-mono);font-weight:700;color:var(--red)">—</span>
+            </div>
+          </div>
+
+          <div style="font-family:var(--font-display);font-size:15px;font-weight:700;margin:20px 0 12px">📅 Previsão do Mês</div>
+          <div class="card">
+            <div class="stat-row">
+              <span class="stat-label">Receita esperada</span>
+              <span class="stat-value text-green" id="forecastIncome">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Contas fixas</span>
+              <span class="stat-value text-red" id="forecastFixed">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Livre projetado</span>
+              <span class="stat-value" id="forecastFree">—</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat-row">
+              <span class="stat-label">Taxa de poupança projetada</span>
+              <span class="stat-value text-blue" id="forecastRate">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ANALYTICS PAGE ──────────────────────────────── -->
+    <div id="page-analytics" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Análise Financeira</div>
+          <div class="page-subtitle">Insights sobre seus hábitos de consumo</div>
+        </div>
+        <select id="analyticsMonth" class="btn btn-ghost" style="padding:7px 12px" onchange="renderAnalytics()">
+        </select>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-title">Top Categorias de Gasto</div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="chartAnalyticsCat"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Evolução Mensal</div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="chartEvolution"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-title">Estatísticas do Período</div>
+          <div id="analyticsStats"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Maiores Despesas</div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Descrição</th><th>Categoria</th><th>Valor</th></tr>
+              </thead>
+              <tbody id="topExpensesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Distribuição por Categoria — Barras</div>
+        <div id="categoryBars" style="padding-top:8px"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── ADD TRANSACTION MODAL ────────────────────────── -->
+<div class="modal-overlay" id="modalAdd">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalAddTitle">Novo Lançamento</div>
+      <button type="button" class="modal-close" onclick="closeModal('modalAdd')">✕</button>
+    </div>
+
+    <div style="margin-bottom:18px">
+      <div class="type-toggle" id="typeToggle">
+        <button type="button" onclick="setType('income')" class="active-income" id="btnIncome">📥 Receita</button>
+        <button type="button" onclick="setType('expense')" id="btnExpense">📤 Despesa</button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="txAmount" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="txDate">
+      </div>
+      <div class="form-group full">
+        <label>Descrição</label>
+        <input type="text" id="txDescription" placeholder="Ex: Salário, Mercado, Conta de luz...">
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="txCategory">
+          <optgroup label="Receitas">
+            <option value="Salário">💼 Salário</option>
+            <option value="Freelance">💻 Freelance</option>
+            <option value="Investimentos">📈 Investimentos</option>
+            <option value="Extra">🎁 Extra</option>
+          </optgroup>
+          <optgroup label="Despesas">
+            <option value="Moradia">🏠 Moradia</option>
+            <option value="Alimentação">🍕 Alimentação</option>
+            <option value="Transporte">🚗 Transporte</option>
+            <option value="Saúde">💊 Saúde</option>
+            <option value="Lazer">🎮 Lazer</option>
+            <option value="Tecnologia">💻 Tecnologia</option>
+            <option value="Vestuário">👕 Vestuário</option>
+            <option value="Educação">📚 Educação</option>
+            <option value="Utilidades">⚡ Utilidades</option>
+            <option value="Outros">📦 Outros</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Observação (opcional)</label>
+        <textarea id="txNote" placeholder="Notas adicionais..."></textarea>
+      </div>
+      <div class="form-group full" style="display:flex;gap:20px;flex-direction:row">
+        <label class="checkbox-row">
+          <input type="checkbox" id="txRecurrent">
+          <span>🔁 Recorrente (todo mês)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="txInstallment" onchange="toggleInstallment()">
+          <span>📋 Parcelado</span>
+        </label>
+      </div>
+      <div id="installmentFields" style="display:none" class="form-group full">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Parcela atual</label>
+            <input type="number" id="txInstCurrent" placeholder="1" min="1">
+          </div>
+          <div class="form-group">
+            <label>Total de parcelas</label>
+            <input type="number" id="txInstTotal" placeholder="12" min="1">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('modalAdd')">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveTransaction()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── GOAL MODAL ────────────────────────────────────── -->
+<div class="modal-overlay" id="modalGoal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nova Meta Financeira</div>
+      <button class="modal-close" onclick="closeModal('modalGoal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome da meta</label>
+        <input type="text" id="goalName" placeholder="Ex: Reserva de Emergência">
+      </div>
+      <div class="form-group">
+        <label>Valor alvo (R$)</label>
+        <input type="number" id="goalTarget" placeholder="10000">
+      </div>
+      <div class="form-group">
+        <label>Já economizado (R$)</label>
+        <input type="number" id="goalCurrent" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Prazo</label>
+        <input type="date" id="goalDeadline">
+      </div>
+      <div class="form-group">
+        <label>Cor</label>
+        <input type="color" id="goalColor" value="#22d3a0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalGoal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Salvar Meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FIXED BILL MODAL ──────────────────────────────── -->
+<div class="modal-overlay" id="modalBill">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nova Conta Fixa</div>
+      <button class="modal-close" onclick="closeModal('modalBill')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome</label>
+        <input type="text" id="billName" placeholder="Ex: Aluguel, Internet...">
+      </div>
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="billAmount" placeholder="0,00">
+      </div>
+      <div class="form-group">
+        <label>Vencimento (dia do mês)</label>
+        <input type="number" id="billDue" placeholder="1" min="1" max="31">
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="billCategory">
+          <option value="Moradia">🏠 Moradia</option>
+          <option value="Utilidades">⚡ Utilidades</option>
+          <option value="Saúde">💊 Saúde</option>
+          <option value="Lazer">🎮 Lazer</option>
+          <option value="Transporte">🚗 Transporte</option>
+          <option value="Outros">📦 Outros</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalBill')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveBill()">Salvar Conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
